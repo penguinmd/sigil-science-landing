@@ -33,6 +33,7 @@ function findWebKit() {
   }
 }
 const { webkit, skip } = findWebKit();
+if (skip) test('the page tests need WebKit', () => assert.fail(skip));      // a skipped suite alone still counts as a pass
 
 function serve() {
   const server = http.createServer((req, res) => {
