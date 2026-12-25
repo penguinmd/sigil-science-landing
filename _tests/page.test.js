@@ -219,6 +219,24 @@ test.describe('the page in WebKit', { skip, concurrency: 3, timeout: 900000 }, (
     assert.strictEqual(await readouts(page), numbers);
   }));
 
+  test.it('a screen reader can pick a patient up, and a plain click does not', () => onPage(DESKTOP, async (page) => {
+    await go(page, AT.day);
+    const patient = '.piece[tabindex="0"]', held = () => page.locator('.piece.held').count();
+    const at = await center(page, patient);
+    await page.mouse.click(at.x, at.y);
+    assert.strictEqual(await held(), 0, 'a mouse has to drag');
+    for (const detail of [0, 1]) {   // most browsers send 0, and a screen reader in Firefox sends 1
+      await page.$eval(patient, (node, detail) => {
+        node.focus();
+        node.dispatchEvent(new PointerEvent('click', { bubbles: true, detail, pointerType: '' }));
+      }, detail);
+      assert.strictEqual(await held(), 1, `a press with detail ${detail} picks the patient up`);
+      assert.match(await text(page, '#said'), /^Picked up\./);
+      await page.keyboard.press('Escape');
+      assert.strictEqual(await held(), 0);
+    }
+  }));
+
   test.it('upsets make the day worse, re-planning helps, and Start over restores it', () => onPage(DESKTOP, async (page) => {
     await go(page, AT.day);
     const before = await patients(page), numbers = await readouts(page);

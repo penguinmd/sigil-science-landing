@@ -823,8 +823,9 @@
     node.addEventListener('contextmenu', function (e) { if (holding) e.preventDefault(); });
 
     // Enter, Space and assistive technology all arrive as a click with no pointer behind it.
+    // A screen reader in Firefox still counts it as one click, so an empty pointer type decides too.
     node.addEventListener('click', function (e) {
-      if (e.detail) return;
+      if (e.detail && e.pointerType !== '') return;
       if (holding) drop(true); else { lift(id); holding.keys = true; report('Picked up. Arrow keys move it, Enter puts it down, Escape puts it back.'); }
     });
     node.addEventListener('keydown', function (e) {

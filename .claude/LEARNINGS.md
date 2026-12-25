@@ -30,7 +30,7 @@ Present-tense rules, each with its reason.
 - Moving a button in the document drops its focus. `syncNodes()` keeps the board in reading order, so it puts the focus back.
 - A lifted finger also fires `pointerleave`. Hide hover labels only when `pointerType` is `mouse`.
 - Focus events do not fire in a background tab. Test focus with real key presses in a page that has focus.
-- Enter, Space and assistive technology all press a button as a `click` with `detail` 0. Handle that, not the keys.
+- Enter, Space and assistive technology all press a button as a `click`. Handle that, not the keys. It has `detail` 0 or an empty `pointerType`; a screen reader in Firefox sends `detail` 1, so check both. A real mouse or finger always names its pointer type.
 - Phones freeze a background tab, and `performance.now()` can stop with it. Measure "how long ago" with `Date.now()`.
 
 ## The scheduler
@@ -39,6 +39,7 @@ Present-tense rules, each with its reason.
 - Starting a new move has to cancel the one in flight, even for a patient who is already in the right place.
 - An upset must be visible on the board. Overruns are only suggested for cases of an hour or more, and the label adds the time when two cases share a procedure.
 
-## Screenshots
+## Checking in a browser
 - Embedded browser panes return blank or shifted captures when the emulated screen is larger than the pane. Confirm with a hit test, or use headless WebKit.
 - Playwright's screenshot waits for `document.fonts.ready`, which never comes while a stylesheet is pending. Test a slow font server without one.
+- Playwright does not drive the installed Firefox. Start it with `--headless --remote-debugging-port` and a throwaway profile, and speak WebDriver BiDi to it. Open the page with `browsingContext.create` (type `window`): in a window that is not active, a focused button ignores Enter and Space.
