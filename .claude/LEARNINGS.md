@@ -45,3 +45,5 @@ Present-tense rules, each with its reason.
 - Playwright's screenshot waits for `document.fonts.ready`, which never comes while a stylesheet is pending. Test a slow font server without one.
 - Playwright does not drive the installed Firefox. Start it with `--headless --remote-debugging-port` and a throwaway profile, and speak WebDriver BiDi to it. Open the page with `browsingContext.create` (type `window`): in a window that is not active, a focused button ignores Enter and Space.
 - The iPhone simulator runs the real Safari and needs no window: `xcrun simctl openurl` opens a page and `xcrun simctl io <device> screenshot` takes the picture. Safari holds on to a stylesheet, so add a new query to its address after a change.
+- A simulator without its window takes no touches: `safaridriver` opens a session on it, but every tap goes nowhere. Try a finger on a real phone, or with the Simulator app open.
+- To press a button the way a screen reader does, start Firefox with `--marionette` and `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1`, and call `doAction(0)` on the button's entry in its accessibility service.
