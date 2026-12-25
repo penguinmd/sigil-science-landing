@@ -20,11 +20,12 @@ Present-tense rules, each with its reason.
 - A stylesheet from another server holds up every script after it. The font link loads as `media="print"` and switches itself on, and the canvas faces are asked for again when it does.
 
 ## Layout
-- Test phones at the height the browser leaves, not the height of the device: about 375x553 for a small iPhone, 360x640 for a small Android phone, and 740x290 for one on its side.
+- Test phones at the height the browser leaves, not the height of the device: about 402x714 for a current iPhone, 375x553 for a small one, 360x640 for a small Android phone, and 740x290 for one on its side.
 - Scale the seal, wheel and board from the space their text leaves (`layout()` reads it back from the page). Fixed proportions put headings on top of dials on short screens.
 - Browser zoom gives a laptop a small window. 960x600 is a normal size to support.
 - The root font size changes with the window (`site.css`). Sizes drawn on a canvas are multiplied by `view.em`, or the lettering stays small on a large monitor.
 - Text hidden to save room at one size needs another place at that size. Product statements and the "invented" notes move to `.make` on the founder page.
+- Safari on an iPhone colors its lower bar from the background of `body`, and its upper bar from the background of the element fixed to the top edge (`.edge`). It has to be a real element, because a `::before` counts as its parent and then scrolled text shows behind the clock. Enough of it has to show: 4px is too little and 12px works. Without a color there, Safari keeps the last one it saw. It ignores `theme-color`, which other browsers and older versions do use.
 
 ## Input
 - Moving a button in the document drops its focus. `syncNodes()` keeps the board in reading order, so it puts the focus back.
@@ -43,3 +44,4 @@ Present-tense rules, each with its reason.
 - Embedded browser panes return blank or shifted captures when the emulated screen is larger than the pane. Confirm with a hit test, or use headless WebKit.
 - Playwright's screenshot waits for `document.fonts.ready`, which never comes while a stylesheet is pending. Test a slow font server without one.
 - Playwright does not drive the installed Firefox. Start it with `--headless --remote-debugging-port` and a throwaway profile, and speak WebDriver BiDi to it. Open the page with `browsingContext.create` (type `window`): in a window that is not active, a focused button ignores Enter and Space.
+- The iPhone simulator runs the real Safari and needs no window: `xcrun simctl openurl` opens a page and `xcrun simctl io <device> screenshot` takes the picture. Safari holds on to a stylesheet, so add a new query to its address after a change.

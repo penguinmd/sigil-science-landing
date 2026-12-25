@@ -505,6 +505,35 @@ test.describe('the page in WebKit', { skip, concurrency: 3, timeout: 900000 }, (
     for (const name of ['replan', 'reset', 'grip', 'spin', 'One more patient', 'Terms of Service']) assert.ok(stops.includes(name), `Tab reaches ${name}`);
   }));
 
+  test.it('the first screen fits above the browser bar of a phone, with room for the seal', () => onPage(PHONE, async (page) => {
+    for (const [width, height] of [[430, 776], [402, 714], [390, 664], [375, 635], [360, 640], [820, 1106]]) {
+      await page.setViewportSize({ width, height });
+      await until(page, ([w, h]) => innerWidth === w && innerHeight === h, [width, height]);
+      const { top, bottom, right } = await page.evaluate(() => {
+        const words = document.createRange(), note = document.getElementById('now');
+        words.selectNodeContents(note);
+        const q = words.getBoundingClientRect();
+        return { top: document.querySelector('.hero-text').getBoundingClientRect().top, bottom: q.bottom, right: q.right };
+      });
+      assert.ok(bottom <= height && right <= width, `${width}x${height}: the note ends at ${Math.round(right)}, ${Math.round(bottom)}`);
+      assert.ok(top >= height * 0.42, `${width}x${height}: the words leave the seal only ${Math.round(top)}px`);
+    }
+  }));
+
+  test.it('the browser can color its own bars like the scene', () => onPage(PHONE, async (page) => {
+    const seen = {};
+    for (const [scene, where] of Object.entries({ ...AT, founder: "top('founder')" })) {
+      await go(page, where);
+      const [body, theme] = await page.evaluate(() => [getComputedStyle(document.body).backgroundColor, document.querySelector('meta[name="theme-color"]').content]);
+      assert.strictEqual(theme, body, scene);
+      seen[scene] = body;
+    }
+    const { hero, day, turn, year, decade, yours, founder } = seen;
+    assert.deepStrictEqual([year, decade, yours], [hero, hero, hero], 'the green scenes');
+    assert.strictEqual(turn, day, 'the pale scenes');
+    assert.strictEqual(new Set([hero, day, founder]).size, 3);
+  }));
+
   test.it('every size says what the products are and that the patients are invented', () => onPage(DESKTOP, async (page) => {
     const homes = {
       scheduling: ['.desk .pitch', '.day-head .narrow', '.make'], workflow: ['.turn .pitch', '.make'], compliance: ['.year .pitch', '.make'],
@@ -634,5 +663,12 @@ test.describe('the page in WebKit', { skip, concurrency: 3, timeout: 900000 }, (
       });
       assert.ok(shows, selector);
     }
+    await page.setViewportSize({ width: 320, height: 568 });
+    const wide = await page.evaluate(() => [...document.querySelectorAll('main h1, main h2, main p, main a')].filter((n) => {
+      const words = document.createRange();
+      words.selectNodeContents(n);
+      return words.getBoundingClientRect().right > innerWidth;
+    }).map((n) => n.textContent.trim().slice(0, 40)));
+    assert.deepStrictEqual(wide, [], 'words that run off a small phone');
   }));
 });

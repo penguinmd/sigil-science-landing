@@ -517,8 +517,9 @@
 
     // the seal in the opening
     if (tall) {
-      ro = (parseFloat(getComputedStyle(el.hero).paddingTop) - 64) / 2.16;
-      c = { x: W / 2, y: 58 + ro * 1.14 };
+      var space = part.heroText.offsetTop - 64;
+      ro = Math.min(W * 0.4, space / 2.16);
+      c = { x: W / 2, y: 58 + ro * 1.14 + (space - ro * 2.16) / 2 };
     } else {
       ro = Math.min(H * (low ? 0.36 : 0.4), W * 0.25);
       c = { x: W - gutter - ro * 1.12, y: H * (low ? 0.57 : 0.525) };
@@ -1138,15 +1139,15 @@
     if (seen <= 0.01) return;
     var side = dial.flip ? lerp(1, -1, look.flat) : 1, trim = Math.min(1, 54 * view.em * k / strip.lane);
     seen *= smooth(Math.abs(side) * 1.6 - 0.6);      // the hours change sides as an upright board turns; not through the patients
+    var hours = lerp(size, (view.tall ? 12 : 17) * view.em, look.flat) * k, off = (dial.rooms / 2 + 0.52 * trim) * strip.lane + hours * 0.82;
     for (var h = 7; h <= 17; h++) {
-      var off = side * ((dial.rooms / 2 + 0.52 * trim) * strip.lane + size * 0.82 * k);
-      var p = S.place(strip, along(h * 60), off);
-      letter(String(h > 12 ? h - 12 : h), p.x, p.y, lerp(size, (view.tall ? 12 : 17) * view.em, look.flat) * k, tone, seen);
+      var p = S.place(strip, along(h * 60), side * off);
+      letter(String(h > 12 ? h - 12 : h), p.x, p.y, hours, tone, seen);
     }
     if (look.flat > 0.9 && !dial.flip) {
       [18, 19].forEach(function (late) {
-        var q = S.place(strip, along(late * 60), (dial.rooms / 2 + 0.52 * trim) * strip.lane + size * 0.82 * k);
-        letter(String(late - 12), q.x - (late === 19 ? 5 : 0), q.y, 17 * view.em * k, tone, seen * 0.5 * smooth((look.flat - 0.9) / 0.1));
+        var q = S.place(strip, along(late * 60), off);
+        letter(String(late - 12), q.x - (late === 19 ? 5 : 0), q.y, hours, tone, seen * 0.5 * smooth((look.flat - 0.9) / 0.1));
       });
     }
     if (dated && look.flat < 0.3) {
@@ -1238,7 +1239,10 @@
     var over = y + 40;
     var paper = over > at.founder.top && over < at.yours.top;
     var tone = paper ? 'paper' : lights > 0.28 && !home ? 'light' : 'dark';
-    if (root.dataset.tone !== tone) root.dataset.tone = tone;
+    if (root.dataset.tone !== tone) {
+      root.dataset.tone = tone;
+      document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body).backgroundColor;
+    }
     var passing = paper || (home ? y > at.yours.top + h * 0.02 : Math.abs(z - Math.round(z)) > 0.03);
     if (passing !== veiled) { veiled = passing; root.toggleAttribute('data-veil', passing); }
 
@@ -1448,7 +1452,7 @@
     if (!isToday) news = 'the next one goes in ' + weekday + ' at ' + D.clock(firstCase(today));
     else if (!running && !done) news = 'the first one goes in at ' + D.clock(firstCase(today));
     text = 'It is ' + clock + ' in San Diego. The time is real and the patients are invented: ' + news + '.';
-    if (view.low || view.tall && view.w < 600) text = clock + ' in San Diego. The time is real and the patients are invented.';
+    if (view.low || view.tall && view.w < 600) text = clock + ', San Diego. The patients are invented.';
     part.now.textContent = text;
     // A page left open overnight shows yesterday. Start again, but not under somebody who is using it.
     if (!pretend && openDay(t).getTime() !== operating.getTime() && (document.hidden || Date.now() - touched > 6e5)) location.reload();
@@ -1476,6 +1480,7 @@
   if (view.tall) $('turn-said').textContent = 'Six people work through a list, and most of them are waiting on somebody else. This is a good one. Now pick what goes wrong.';
   readYear();
   tellTime();
+  relayout();      // the words are all in place now
   setInterval(tellTime, 5000);
 
   /* Tabbing into a scene brings the scene with it, or the focus would sit on something invisible. */

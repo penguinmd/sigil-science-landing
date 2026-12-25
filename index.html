@@ -49,6 +49,8 @@
     <!-- The dials. Everything drawn here is also said in the text or the controls. -->
     <canvas id="stage" aria-hidden="true"></canvas>
     <canvas id="print" aria-hidden="true"></canvas>
+    <!-- Safari on a phone takes the color of its upper bar from here. -->
+    <div class="edge" aria-hidden="true"></div>
 
     <header class="bar">
         <a class="wordmark" href="#top"><b>Sigil</b> Science</a>
@@ -66,7 +68,7 @@
         <section class="scene hero" id="top">
             <div class="hero-text">
                 <h1>Software for surgery centers, built from inside the operating room.</h1>
-                <p class="lead">We make scheduling, compliance and workflow tools for ambulatory surgery centers and other surgical facilities. The people who design them still work in one.</p>
+                <p class="lead">We make scheduling, compliance and workflow tools for ambulatory surgery centers and other surgical facilities. <span>The people who design them still work in one.</span></p>
                 <p class="actions">
                     <a class="button" href="#contact">Talk to us</a>
                     <a class="quiet" href="#scheduling">Open the seal</a>
