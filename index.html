@@ -2,627 +2,236 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Sigil Science - Practical software solutions for surgical facilities, built by physicians who understand your workflows. Specializing in ambulatory surgery centers.">
-    <title>Sigil Science - Practical Software Solutions for Surgical Facilities</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            line-height: 1.7;
-            color: #e8e8e8;
-            background-color: #0c0a14;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
-        /* Subtle noise texture overlay */
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            opacity: 0.015;
-            z-index: 1000;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 40px;
-        }
-
-        /* Enhanced Header */
-        header {
-            text-align: center;
-            padding: 140px 40px 120px;
-            background:
-                radial-gradient(ellipse 80% 50% at 50% 0%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
-                radial-gradient(ellipse 60% 40% at 20% 80%, rgba(79, 70, 229, 0.1) 0%, transparent 50%),
-                radial-gradient(ellipse 60% 40% at 80% 60%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
-                linear-gradient(180deg, #1e1b4b 0%, #312e81 30%, #1e1b4b 70%, #0c0a14 100%);
-            color: white;
-            position: relative;
-            overflow: hidden;
-        }
-
-        /* Animated gradient overlay */
-        header::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background:
-                radial-gradient(circle at 30% 40%, rgba(139, 92, 246, 0.12) 0%, transparent 40%),
-                radial-gradient(circle at 70% 60%, rgba(99, 102, 241, 0.1) 0%, transparent 40%);
-            animation: atmosphereShift 20s ease-in-out infinite;
-            pointer-events: none;
-        }
-
-        @keyframes atmosphereShift {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.7; transform: scale(1.1); }
-        }
-
-        /* Subtle grid pattern */
-        header::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-image:
-                linear-gradient(rgba(139, 92, 246, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(139, 92, 246, 0.03) 1px, transparent 1px);
-            background-size: 60px 60px;
-            pointer-events: none;
-        }
-
-        header > * {
-            position: relative;
-            z-index: 1;
-        }
-
-        h1 {
-            font-size: 4em;
-            font-weight: 700;
-            margin-bottom: 24px;
-            letter-spacing: 0.15em;
-            line-height: 1.1;
-            text-shadow:
-                0 0 60px rgba(139, 92, 246, 0.5),
-                0 0 120px rgba(139, 92, 246, 0.3);
-        }
-
-        .tagline {
-            font-size: 1.5em;
-            font-weight: 300;
-            opacity: 0.9;
-            max-width: 900px;
-            margin: 0 auto;
-            line-height: 1.5;
-            letter-spacing: 0.02em;
-        }
-
-        section {
-            padding: 100px 40px;
-            position: relative;
-        }
-
-        h2 {
-            font-size: 2.5em;
-            margin-bottom: 30px;
-            color: #ffffff;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-        }
-
-        h3 {
-            font-size: 1.5em;
-            margin-bottom: 15px;
-            color: #a78bfa;
-            font-weight: 600;
-            letter-spacing: -0.5px;
-        }
-
-        p {
-            margin-bottom: 24px;
-            font-size: 1.1em;
-            line-height: 1.8;
-            color: #b8b8c8;
-        }
-
-        /* Intro section with vignette */
-        .intro {
-            background:
-                radial-gradient(ellipse 50% 80% at 50% 0%, rgba(79, 70, 229, 0.08) 0%, transparent 60%),
-                linear-gradient(180deg, #0c0a14 0%, #0f0d1a 100%);
-        }
-
-        /* Solutions section */
-        .solutions {
-            background:
-                radial-gradient(ellipse 80% 50% at 50% 100%, rgba(79, 70, 229, 0.06) 0%, transparent 50%),
-                radial-gradient(ellipse 60% 40% at 0% 50%, rgba(139, 92, 246, 0.04) 0%, transparent 50%),
-                linear-gradient(180deg, #0f0d1a 0%, #13111c 50%, #0f0d1a 100%);
-            border-top: 1px solid rgba(139, 92, 246, 0.1);
-            border-bottom: 1px solid rgba(139, 92, 246, 0.1);
-        }
-
-        .solution-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 40px;
-            margin-top: 50px;
-        }
-
-        /* Glassmorphism cards */
-        .solution-card {
-            background: rgba(30, 27, 75, 0.4);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            padding: 40px;
-            border-radius: 20px;
-            box-shadow:
-                0 8px 32px rgba(0, 0, 0, 0.4),
-                0 0 0 1px rgba(139, 92, 246, 0.1),
-                inset 0 1px 0 rgba(255, 255, 255, 0.05);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            border: 1px solid rgba(139, 92, 246, 0.15);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .solution-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.15) 0%, transparent 60%);
-            opacity: 0;
-            transition: opacity 0.4s ease;
-            pointer-events: none;
-        }
-
-        .solution-card:hover {
-            transform: translateY(-8px);
-            box-shadow:
-                0 20px 60px rgba(139, 92, 246, 0.2),
-                0 0 0 1px rgba(139, 92, 246, 0.3),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            border-color: rgba(139, 92, 246, 0.4);
-        }
-
-        .solution-card:hover::before {
-            opacity: 1;
-        }
-
-        .solution-card h3 {
-            margin-bottom: 20px;
-            position: relative;
-        }
-
-        .solution-card p {
-            font-size: 1.05em;
-            line-height: 1.7;
-            color: #a8a8b8;
-            margin-bottom: 0;
-            position: relative;
-        }
-
-        /* Built Different section */
-        .built-different {
-            background:
-                radial-gradient(ellipse 60% 40% at 100% 50%, rgba(79, 70, 229, 0.05) 0%, transparent 50%),
-                linear-gradient(180deg, #0f0d1a 0%, #0c0a14 100%);
-        }
-
-        .highlight-box {
-            background:
-                linear-gradient(135deg, rgba(30, 27, 75, 0.6) 0%, rgba(20, 18, 40, 0.8) 100%);
-            border-left: 4px solid transparent;
-            border-image: linear-gradient(180deg, #8b5cf6 0%, #6366f1 100%) 1;
-            padding: 40px;
-            margin: 50px 0;
-            border-radius: 0 16px 16px 0;
-            box-shadow:
-                0 4px 24px rgba(139, 92, 246, 0.15),
-                inset 0 1px 0 rgba(255, 255, 255, 0.03);
-            position: relative;
-        }
-
-        .highlight-box::before {
-            content: '';
-            position: absolute;
-            left: -4px;
-            top: 0;
-            bottom: 0;
-            width: 4px;
-            background: linear-gradient(180deg, #8b5cf6 0%, #6366f1 100%);
-            box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
-        }
-
-        .highlight-box h3 {
-            margin-bottom: 20px;
-        }
-
-        .highlight-box p {
-            margin-bottom: 0;
-        }
-
-        /* Stats section */
-        .stats {
-            background:
-                radial-gradient(ellipse 80% 60% at 50% 50%, rgba(79, 70, 229, 0.25) 0%, transparent 60%),
-                radial-gradient(ellipse 60% 40% at 20% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
-                linear-gradient(135deg, #312e81 0%, #1e1b4b 50%, #312e81 100%);
-            color: white;
-            text-align: center;
-            padding: 100px 40px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .stats::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 400px;
-            height: 400px;
-            background: radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, transparent 70%);
-            animation: statsPulse 8s ease-in-out infinite;
-            pointer-events: none;
-        }
-
-        @keyframes statsPulse {
-            0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
-            50% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.2); }
-        }
-
-        .stats > * {
-            position: relative;
-            z-index: 1;
-        }
-
-        .stats h3 {
-            color: white;
-            font-size: 4.5em;
-            margin-bottom: 20px;
-            font-weight: 700;
-            letter-spacing: -2px;
-            text-shadow: 0 0 40px rgba(139, 92, 246, 0.5);
-        }
-
-        .stats p {
-            font-size: 1.3em;
-            opacity: 0.95;
-            max-width: 700px;
-            margin: 0 auto;
-            color: white;
-        }
-
-        /* Founder section */
-        .founder {
-            background:
-                radial-gradient(ellipse 50% 50% at 30% 50%, rgba(79, 70, 229, 0.06) 0%, transparent 50%),
-                linear-gradient(180deg, #0c0a14 0%, #13111c 50%, #0c0a14 100%);
-            border-top: 1px solid rgba(139, 92, 246, 0.1);
-            border-bottom: 1px solid rgba(139, 92, 246, 0.1);
-        }
-
-        .founder-content {
-            display: flex;
-            gap: 50px;
-            align-items: start;
-            flex-wrap: wrap;
-        }
-
-        .founder-info {
-            flex: 1;
-            min-width: 320px;
-        }
-
-        .founder-info ul {
-            list-style: none;
-            margin-top: 30px;
-        }
-
-        .founder-info li {
-            padding: 14px 0;
-            padding-left: 30px;
-            position: relative;
-            font-size: 1.05em;
-            color: #b8b8c8;
-        }
-
-        .founder-info li:before {
-            content: "→";
-            position: absolute;
-            left: 0;
-            color: #8b5cf6;
-            font-weight: bold;
-            font-size: 1.2em;
-            text-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
-        }
-
-        /* Technical Foundation section */
-        .technical {
-            background:
-                radial-gradient(ellipse 60% 40% at 80% 20%, rgba(79, 70, 229, 0.05) 0%, transparent 50%),
-                linear-gradient(180deg, #0c0a14 0%, #0f0d1a 100%);
-        }
-
-        /* Contact section */
-        .contact {
-            text-align: center;
-            background:
-                radial-gradient(ellipse 80% 50% at 50% 100%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
-                radial-gradient(ellipse 60% 40% at 80% 20%, rgba(79, 70, 229, 0.1) 0%, transparent 50%),
-                linear-gradient(180deg, #1e1b4b 0%, #312e81 50%, #1e1b4b 100%);
-            color: white;
-            padding: 100px 40px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .contact::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background:
-                radial-gradient(circle at 70% 30%, rgba(139, 92, 246, 0.1) 0%, transparent 40%);
-            pointer-events: none;
-        }
-
-        .contact > * {
-            position: relative;
-            z-index: 1;
-        }
-
-        .contact h2 {
-            color: white;
-            margin-bottom: 35px;
-        }
-
-        .contact-info {
-            font-size: 1.3em;
-            margin: 20px 0;
-        }
-
-        .contact-info a {
-            color: white;
-            text-decoration: none;
-            border-bottom: 2px solid rgba(255,255,255,0.4);
-            transition: all 0.3s ease;
-            padding-bottom: 2px;
-        }
-
-        .contact-info a:hover {
-            border-bottom-color: #a78bfa;
-            text-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
-        }
-
-        footer {
-            text-align: center;
-            padding: 40px;
-            background-color: #0c0a14;
-            color: #666;
-            font-size: 0.95em;
-            border-top: 1px solid rgba(139, 92, 246, 0.15);
-            position: relative;
-        }
-
-        footer::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 200px;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.5), transparent);
-        }
-
-        .tech-list {
-            list-style: none;
-            padding-left: 0;
-        }
-
-        .tech-list li {
-            padding: 14px 0;
-            padding-left: 35px;
-            position: relative;
-            font-size: 1.05em;
-            color: #b8b8c8;
-        }
-
-        .tech-list li span {
-            position: absolute;
-            left: 0;
-            color: #8b5cf6;
-            font-weight: bold;
-            font-size: 1.3em;
-            text-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
-        }
-
-        @media (max-width: 768px) {
-            .container {
-                padding: 0 24px;
-            }
-
-            header {
-                padding: 80px 24px 60px;
-            }
-
-            h1 {
-                font-size: 2.8em;
-                letter-spacing: 0.1em;
-            }
-
-            .tagline {
-                font-size: 1.2em;
-            }
-
-            h2 {
-                font-size: 2em;
-            }
-
-            section {
-                padding: 60px 24px;
-            }
-
-            .solution-grid {
-                grid-template-columns: 1fr;
-                gap: 24px;
-            }
-
-            .solution-card {
-                padding: 30px;
-            }
-
-            .stats h3 {
-                font-size: 3em;
-            }
-
-            .highlight-box {
-                padding: 30px;
-            }
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Sigil Science | Software for surgery centers</title>
+    <meta name="description" content="Scheduling, compliance and workflow software for ambulatory surgery centers and other surgical facilities, designed by practicing physicians. San Diego, California.">
+    <meta name="theme-color" content="#1d4f49">
+    <link rel="canonical" href="https://sigilscience.com/">
+    <link rel="icon" href="assets/touch-icon.png" type="image/png" sizes="180x180">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" sizes="any">
+    <link rel="apple-touch-icon" href="assets/touch-icon.png">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://sigilscience.com/">
+    <meta property="og:title" content="Sigil Science | Software for surgery centers">
+    <meta property="og:description" content="The seal is a clock, and the clock is a surgical schedule. Open it up and run the day.">
+    <meta property="og:image" content="https://sigilscience.com/assets/share.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A round green dial whose rings are operating rooms and whose arcs are patients.">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Sigil Science",
+        "url": "https://sigilscience.com/",
+        "logo": "https://sigilscience.com/assets/touch-icon.png",
+        "description": "Scheduling, compliance and workflow software for ambulatory surgery centers and other surgical facilities.",
+        "founder": { "@type": "Person", "name": "Mark D. Rasmussen, M.D." },
+        "email": "Anesthesiologist@me.com",
+        "telephone": "+1-619-347-8230",
+        "address": { "@type": "PostalAddress", "addressLocality": "San Diego", "addressRegion": "CA", "addressCountry": "US" }
+    }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- media="print" keeps a slow font server from holding up the page. -->
+    <link id="faces" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@300..700&family=Faculty+Glyphic&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@300..700&family=Faculty+Glyphic&display=swap"></noscript>
+    <link rel="stylesheet" href="assets/site.css">
 </head>
-<body>
-    <header>
-        <div class="container">
-            <h1>SIGIL SCIENCE</h1>
-            <p class="tagline">Practical Software Solutions for Surgical Facilities</p>
-        </div>
+<body class="home">
+    <a class="skip" href="#main">Skip to content</a>
+
+    <!-- The dials. Everything drawn here is also said in the text or the controls. -->
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <canvas id="print" aria-hidden="true"></canvas>
+    <!-- Safari on a phone takes the color of its upper bar from here. -->
+    <div class="edge" aria-hidden="true"></div>
+
+    <header class="bar">
+        <a class="wordmark" href="#top"><b>Sigil</b> Science</a>
+        <nav aria-label="Main">
+            <a href="#scheduling">Scheduling</a>
+            <a href="#workflow">Workflow</a>
+            <a href="#compliance">Compliance</a>
+            <a href="#founder">Founder</a>
+            <a class="talk" href="#contact">Talk to us</a>
+        </nav>
     </header>
 
-    <section class="intro container">
-        <p style="font-size: 1.15em; text-align: center; max-width: 800px; margin: 0 auto;">
-            We reduce operational friction in surgical facilities through software built by physicians who understand your workflows—because we live them every day. Specializing in ambulatory surgery centers with solutions that scale to any surgical environment.
-        </p>
-    </section>
+    <main id="main">
 
-    <section class="solutions">
-        <div class="container">
-            <h2>Our Solutions</h2>
-            <div class="solution-grid">
-                <div class="solution-card">
-                    <h3>Scheduling Optimization</h3>
-                    <p>Intelligent scheduling that maximizes OR utilization and minimizes staff friction through predictive analytics and real-world workflow understanding.</p>
-                </div>
-                <div class="solution-card">
-                    <h3>Regulatory Compliance Tracking</h3>
-                    <p>Automated systems that keep you audit-ready without the administrative burden. Stay compliant while focusing on patient care.</p>
-                </div>
-                <div class="solution-card">
-                    <h3>Clinical Workflow Efficiency</h3>
-                    <p>AI-powered tools designed from frontline operational experience to streamline your daily operations and reduce friction points.</p>
-                </div>
+        <section class="scene hero" id="top">
+            <div class="hero-text">
+                <h1>Software for surgery centers, built from inside the operating room.</h1>
+                <p class="lead">We make scheduling, compliance and workflow tools for ambulatory surgery centers and other surgical facilities. <span>The people who design them still work in one.</span></p>
+                <p class="actions">
+                    <a class="button" href="#contact">Talk to us</a>
+                    <a class="quiet" href="#scheduling">Open the seal</a>
+                </p>
             </div>
-        </div>
-    </section>
+            <p class="now" id="now">The seal is a clock, and the clock is a surgical schedule.</p>
+        </section>
 
-    <section class="built-different container">
-        <h2>Built Different</h2>
-        <p>Our solutions aren't theoretical—they're born from 20+ years of clinical practice and surgical facility leadership. We prototype, test, and refine with real users in real environments across ambulatory surgery centers, hospital-based ORs, and specialty surgical facilities.</p>
+        <section class="scene day" id="scheduling" aria-labelledby="day-title">
+            <div class="pin">
+                <div class="day-head">
+                    <h2 id="day-title">This is <span id="weekday">Thursday</span>.</h2>
+                    <p class="wide" id="day-text">Every ring of the seal was a room and every arc was a patient. The gap at the bottom was the night.</p>
+                    <p class="narrow">Our scheduling system is built for days like this one. These patients are invented.</p>
+                </div>
 
-        <div class="highlight-box">
-            <h3>From Frontline Experience to Production Software</h3>
-            <p>Every feature we build solves a problem we've personally encountered in surgical operations. We understand the pain points because we experience them daily as practicing physicians and facility directors. Our deep expertise in ASC operations translates seamlessly to any surgical environment.</p>
-        </div>
-    </section>
+                <div class="board" id="board" role="group" aria-label="Operating room board. Arrow keys go from patient to patient. Enter picks one up, and then the arrow keys move it."></div>
 
-    <section class="stats">
-        <div class="container">
-            <h3>10+ Years</h3>
-            <p>Our scheduling system has been in continuous daily operational use for over a decade, proving reliability where it matters most.</p>
-        </div>
-    </section>
-
-    <section class="founder">
-        <div class="container">
-            <h2 style="font-size: 1.8em;">Founded by Mark D. Rasmussen, M.D.</h2>
-            <div class="founder-content">
-                <div class="founder-info">
-                    <p>Physician-entrepreneur bridging clinical excellence with practical software innovation. Practicing anesthesiologist, surgical center director, and patent holder specializing in Python-based development and AI/ML applications for healthcare.</p>
-
-                    <ul>
-                        <li>20+ years practicing anesthesiologist</li>
-                        <li>Anesthesia Director, University Ambulatory Surgery Center</li>
-                        <li>Patent holder (U.S. Patent 11,276,486)</li>
-                        <li>Medical Executive Board, SCA Healthcare (200+ surgery centers)</li>
-                        <li>Advisory Board, Ospitek</li>
-                        <li>Bioengineering degree (UCSD)</li>
-                        <li>Expert in AI/ML, Python development, and healthcare software</li>
+                <div class="desk" id="desk">
+                    <ul class="key" aria-label="What the colors mean">
+                        <li><i class="k-general"></i>General anesthesia</li>
+                        <li><i class="k-block"></i>Nerve block</li>
+                        <li><i class="k-sedation"></i>Sedation</li>
                     </ul>
+                    <div class="desk-play">
+                        <h3>Something always slips.</h3>
+                        <p>Upset the day, or drag a patient yourself. Then let it re-plan.</p>
+                        <div class="solve">
+                            <button class="button" id="replan" type="button">Re-plan the day</button>
+                            <button class="quiet" id="reset" type="button">Start over</button>
+                        </div>
+                    </div>
+                    <div class="upsets" id="upsets" role="group" aria-label="Upset the day"></div>
+                    <div class="desk-read">
+                        <dl class="readout">
+                            <div><dt>Last case ends</dt><dd id="r-last">4:35 PM</dd></div>
+                            <div><dt>Overtime</dt><dd id="r-over">0 min</dd></div>
+                            <div><dt>Running late</dt><dd id="r-late">0</dd></div>
+                        </dl>
+                        <p class="said" id="said" role="status">Nothing has slipped yet.</p>
+                    </div>
+                    <p class="pitch">The search is real and runs in your browser. Our scheduling system is built to get more out of your operating rooms with less friction for your staff, using predictive analytics and a working knowledge of surgical days. <small>These patients are invented. The surgeons are borrowed from medical history.</small></p>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <section class="technical container">
-        <h2>Technical Foundation</h2>
-        <p>We combine deep clinical expertise with serious technical capabilities:</p>
-        <ul class="tech-list">
-            <li>
-                <span>✓</span>
-                <strong>AI/ML applications</strong> with focus on predictive analytics and clinical decision support
-            </li>
-            <li>
-                <span>✓</span>
-                <strong>HIPAA-compliant solutions</strong> built with security and privacy from day one
-            </li>
-            <li>
-                <span>✓</span>
-                <strong>Hardware prototyping expertise</strong> including 3D modeling, printing, and electronics
-            </li>
-            <li>
-                <span>✓</span>
-                <strong>Proven commercial deployment</strong> from prototype to production environments
-            </li>
-        </ul>
-    </section>
-
-    <section class="contact">
-        <div class="container">
-            <h2>Let's Connect</h2>
-            <p>Interested in practical solutions for your surgical facility?</p>
-            <div class="contact-info">
-                <p>Email: <a href="mailto:Anesthesiologist@me.com">Anesthesiologist@me.com</a></p>
-                <p>Phone: <a href="tel:619-347-8230">619-347-8230</a></p>
+        <section class="scene turn" id="workflow" aria-labelledby="turn-title">
+            <div class="pin">
+                <div class="side side-right">
+                    <h2 id="turn-title">Eighteen minutes.</h2>
+                    <p class="wide">One patient leaves and the next comes in. In between, six people work through a list, and most of them are waiting on somebody else.</p>
+                    <div class="choices" id="snags" role="group" aria-label="Pick what goes wrong"></div>
+                    <p class="said" id="turn-said" role="status">This is a good one. Now pick what goes wrong.</p>
+                    <p class="pitch">Our clinical workflow tools go after the minutes nobody schedules. They are AI-powered, and they come from frontline work in operating rooms.</p>
+                </div>
             </div>
-            <p style="margin-top: 30px; font-size: 1.1em;">San Diego, California</p>
-        </div>
-    </section>
+        </section>
 
-    <footer>
-        <p><a href="/privacy.html">Privacy Policy</a>a> &middot; <a href="/terms.html">Terms of Service</a>a></p>
-            <p style="margin-top: 10px;">&copy; 2026 Sigil Science. All rights reserved.</p></p>
+        <section class="scene year" id="compliance" aria-labelledby="year-title">
+            <div class="pin">
+                <div class="dial-grip" id="grip" role="slider" tabindex="0" aria-label="Day of the year" aria-valuemin="1" aria-valuemax="365" aria-valuenow="1"></div>
+                <div class="year-text">
+                    <div class="year-head">
+                        <h2 id="year-title">Surveyors don&rsquo;t call ahead.</h2>
+                        <p class="wide">Medicare surveys come unannounced, so the only safe plan is to be ready every day. Spin the year. Wherever it stops is the day one walks in.</p>
+                        <p class="narrow">Medicare surveys come unannounced. Spin the year, and wherever it stops is the day one walks in.</p>
+                        <button class="button" id="spin" type="button">Spin the year</button>
+                    </div>
+                    <p class="date" id="year-date">Tuesday, March 17</p>
+                    <div class="year-read">
+                        <ul class="checks" id="checks" aria-label="When each check was last done"></ul>
+                        <p class="pitch">Our compliance tracking is automated. It keeps you audit-ready without the administrative burden, so your staff can look after patients. <small>This center and its dates are invented. Intervals vary by state, accreditor, manufacturer and facility policy.</small></p>
+                    </div>
+                    <p class="unseen" id="year-said" role="status"></p>
+                </div>
+            </div>
+        </section>
+
+        <section class="scene decade" id="record" aria-labelledby="decade-title">
+            <div class="pin">
+                <div class="side side-left">
+                    <h2 id="decade-title">Ten years, every weekday.</h2>
+                    <p>Our scheduling system has been in continuous daily use for more than a decade. One ring is a year and one mark is a weekday. There are <span id="weekdays">2,609</span> of them here.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="founder" id="founder" aria-labelledby="founder-title">
+            <div class="founder-grid">
+                <div class="founder-intro">
+                    <h2 id="founder-title">Mark D. Rasmussen, M.D.</h2>
+                    <p class="lead">Founder. A practicing anesthesiologist and surgery center director who builds software and prototypes hardware.</p>
+                    <p>Every feature we build solves a problem we have run into ourselves. We prototype, test and refine with real users in ambulatory surgery centers, hospital operating rooms and specialty surgical facilities.</p>
+                </div>
+                <ul class="record">
+                    <li><b>20+ years</b> as a practicing anesthesiologist</li>
+                    <li><b>Anesthesia Director</b> University Ambulatory Surgery Center</li>
+                    <li><b>Medical Executive Board</b> SCA Healthcare, 200+ surgery centers</li>
+                    <li><b>Advisory Board</b> Ospitek</li>
+                    <li><b>Patent holder</b> <span><a href="https://patents.google.com/patent/US11276486B2/en" rel="noopener">U.S. Patent 11,276,486</a>, a portable lockbox for controlled medications that logs what goes in and what comes out</span></li>
+                    <li><b>Bioengineering</b> UC San Diego</li>
+                </ul>
+                <!-- For the small screens whose scenes have no room to say it. -->
+                <div class="shop make">
+                    <h3>What we make</h3>
+                    <dl>
+                        <div><dt>Scheduling</dt><dd>Built to get more out of your operating rooms with less friction for your staff, using predictive analytics and a working knowledge of surgical days.</dd></div>
+                        <div><dt>Workflow</dt><dd>AI-powered tools that go after the minutes nobody schedules. They come from frontline work in operating rooms.</dd></div>
+                        <div><dt>Compliance</dt><dd>Automated tracking that keeps you audit-ready without the administrative burden, so your staff can look after patients.</dd></div>
+                    </dl>
+                    <p><small>The patients, the center and its dates are invented. The intervals between checks vary by state, accreditor, manufacturer and facility policy.</small></p>
+                </div>
+                <div class="shop">
+                    <h3>What we build with</h3>
+                    <dl>
+                        <div><dt>AI and machine learning</dt><dd>Python, predictive analytics and clinical decision support.</dd></div>
+                        <div><dt>HIPAA</dt><dd>Compliant solutions, with security and privacy built in from day one.</dd></div>
+                        <div><dt>Hardware</dt><dd>Prototypes made with 3D modeling, printing and electronics.</dd></div>
+                        <div><dt>Deployment</dt><dd>Commercial software taken from prototype to production.</dd></div>
+                    </dl>
+                </div>
+                <div class="stamp" id="stamp" aria-hidden="true"></div>
+            </div>
+        </section>
+
+        <section class="scene yours" id="contact" aria-labelledby="yours-title">
+            <div class="pin">
+                <div class="side side-right">
+                    <h2 id="yours-title">What does your day look like?</h2>
+                    <p class="live">Set your rooms and patients, and this becomes your seal.</p>
+                    <div class="steppers">
+                        <div class="stepper" data-field="rooms" data-min="1" data-max="10">
+                            <span id="l-rooms">Operating rooms</span>
+                            <button type="button" data-step="-1" aria-label="One fewer room">&minus;</button>
+                            <output id="v-rooms" aria-labelledby="l-rooms">4</output>
+                            <button type="button" data-step="1" aria-label="One more room">+</button>
+                        </div>
+                        <div class="stepper" data-field="cases" data-min="1" data-max="60">
+                            <span id="l-cases">Patients on a normal day</span>
+                            <button type="button" data-step="-1" aria-label="One fewer patient">&minus;</button>
+                            <output id="v-cases" aria-labelledby="l-cases">20</output>
+                            <button type="button" data-step="1" aria-label="One more patient">+</button>
+                        </div>
+                    </div>
+                    <p class="actions"><a class="button" id="send" href="mailto:Anesthesiologist@me.com?subject=Our%20surgery%20center">Email us about this day</a></p>
+                    <address>
+                        <a href="mailto:Anesthesiologist@me.com">Anesthesiologist@me.com</a>
+                        <a href="tel:+16193478230">619-347-8230</a>
+                        <span>San Diego, California</span>
+                    </address>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="foot">
+        <p class="notes">The pattern at the center of the seal is a capnograph trace, the shape of a patient&rsquo;s breath on an anesthesia monitor. It runs at twelve breaths a minute. The green follows Harry M. Sherman, a San Francisco surgeon who in 1914 described painting an operating room spinach green instead of white, to cut the glare, because it is the complement of hemoglobin.</p>
+        <p><a href="privacy.html">Privacy Policy</a> <a href="terms.html">Terms of Service</a></p>
+        <p>&copy; 2026 Sigil Science. All rights reserved.</p>
     </footer>
+
+    <script src="assets/day.js"></script>
+    <script src="assets/seal.js"></script>
+    <script src="assets/stage.js"></script>
 </body>
 </html>
