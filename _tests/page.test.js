@@ -8,7 +8,7 @@ const { pathToFileURL } = require('node:url');
 const { execSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
-const EMAIL = 'mark@sigilscience.com';
+const EMAIL = 'support@sigilscience.com';
 const DESKTOP = { viewport: { width: 1280, height: 720 } };
 const PHONE = { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
 const LONG = 15000;   // a busy machine draws very few frames
