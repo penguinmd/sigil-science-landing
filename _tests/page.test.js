@@ -8,6 +8,7 @@ const { pathToFileURL } = require('node:url');
 const { execSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
+const EMAIL = 'mark@sigilscience.com';
 const DESKTOP = { viewport: { width: 1280, height: 720 } };
 const PHONE = { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
 const LONG = 15000;   // a busy machine draws very few frames
@@ -375,6 +376,7 @@ test.describe('the page in WebKit', { skip, concurrency: 3, timeout: 900000 }, (
     const [rooms, cases] = await counts(page);
     assert.deepStrictEqual([Number(rooms), Number(cases)], [Number(before[0]) + 1, Number(before[1]) - 1]);
     const href = decodeURIComponent(await page.getAttribute('#send', 'href'));
+    assert.strictEqual(href.split('?')[0], 'mailto:' + EMAIL);
     assert.ok(href.includes(rooms + ' operating room') && href.includes(cases + ' patient'), href);
     await times(fewerRooms, 30);
     await times(fewerCases, 70);
@@ -603,6 +605,23 @@ test.describe('the page in WebKit', { skip, concurrency: 3, timeout: 900000 }, (
     }
   }));
 
+  test.it('all pages and organization metadata use the business email and omit phone numbers', () => onPage(DESKTOP, async (page) => {
+    const organization = JSON.parse(await text(page, 'script[type="application/ld+json"]'));
+    assert.strictEqual(organization.email, EMAIL);
+    assert.ok(!('telephone' in organization));
+    for (const file of ['index.html', 'privacy.html', 'terms.html']) {
+      if (file !== 'index.html') await page.goto(new URL(file, page.url()).href);
+      assert.strictEqual(await page.locator('a[href^="tel:"]').count(), 0, file);
+      assert.doesNotMatch(await text(page, 'main'), /\b\d{3}[-. )]+\d{3}[-. ]+\d{4}\b/, file);
+      const contacts = page.locator('a[href^="mailto:"]:not(#send)');
+      assert.strictEqual(await contacts.count(), file === 'terms.html' ? 2 : 1, file);
+      for (const contact of await contacts.all()) {
+        assert.strictEqual(await contact.innerText(), EMAIL, file);
+        assert.strictEqual(await contact.getAttribute('href'), 'mailto:' + EMAIL, file);
+      }
+    }
+  }));
+
   test.it('both policies explain text opt-in and the privacy policy rules out marketing use by others', () => onPage(DESKTOP, async (page) => {
     for (const file of ['terms.html', 'privacy.html']) {
       await page.goto(new URL(file, page.url()).href);
@@ -695,9 +714,10 @@ test.describe('the page in WebKit', { skip, concurrency: 3, timeout: 900000 }, (
     }, init));
   }
 
-  test.it('with scripts off the headline, headings, email and phone still show', () => onPage({ ...DESKTOP, javaScriptEnabled: false }, async (page) => {
+  test.it('with scripts off the headline, headings and email still show', () => onPage({ ...DESKTOP, javaScriptEnabled: false }, async (page) => {
+    assert.strictEqual((await page.getAttribute('#send', 'href')).split('?')[0], 'mailto:' + EMAIL);
     const wanted = ['#top h1', '#day-title', '#turn-title', '#year-title', '#decade-title', '#founder-title', '#yours-title',
-      'address a[href^="mailto:"]', 'address a[href^="tel:"]'];
+      'address a[href^="mailto:"]'];
     for (const selector of wanted) {
       const shows = await page.locator(selector).evaluate((n) => {
         let opacity = 1;
