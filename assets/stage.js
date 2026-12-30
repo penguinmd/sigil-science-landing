@@ -1063,6 +1063,7 @@
   }
 
   function buildYours() {
+    var send = $('send'), recipient = send.href.split('?')[0];
     function apply() {
       $('v-rooms').textContent = wish.rooms;
       $('v-cases').textContent = wish.cases;
@@ -1071,7 +1072,7 @@
       mine.load(day, day.plan);
       mine.born = performance.now();
       var rooms = plural(wish.rooms, 'operating room', 'operating rooms'), cases = plural(wish.cases, 'patient', 'patients');
-      $('send').href = 'mailto:Anesthesiologist@me.com?subject=' + encodeURIComponent('Our day: ' + rooms + ', ' + cases) +
+      send.href = recipient + '?subject=' + encodeURIComponent('Our day: ' + rooms + ', ' + cases) +
         '&body=' + encodeURIComponent('Hello,\n\nWe run ' + rooms + ' and about ' + cases + ' on a normal day.\n\nWhat we would like to fix:\n\n');
       dirty = true;
     }
