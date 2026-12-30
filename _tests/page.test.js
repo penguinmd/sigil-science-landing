@@ -596,6 +596,18 @@ test.describe('the page in WebKit', { skip, concurrency: 3, timeout: 900000 }, (
     }
   }));
 
+  test.it('all three pages identify the same site version', () => onPage(DESKTOP, async (page) => {
+    const version = page.locator('head meta[name="version"]');
+    assert.strictEqual(await version.count(), 1, 'index.html');
+    const expected = await version.getAttribute('content');
+    assert.match(expected, /^\d+\.\d+\.\d+$/);
+    for (const file of ['privacy.html', 'terms.html']) {
+      await page.goto(new URL(file, page.url()).href);
+      assert.strictEqual(await version.count(), 1, file);
+      assert.strictEqual(await version.getAttribute('content'), expected, file);
+    }
+  }));
+
   test.it('the footer links to both policies with a clean separator', () => onPage(DESKTOP, async (page) => {
     for (const file of ['index.html', 'privacy.html', 'terms.html']) {
       if (file !== 'index.html') await page.goto(new URL(file, page.url()).href);
