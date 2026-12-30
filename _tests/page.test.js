@@ -4,6 +4,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const { execSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
@@ -19,7 +20,7 @@ const AT = {
   decade: "top('record') + h * 0.4",
   yours: "top('contact')"
 };
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
 
 // Playwright is installed globally, so that the repo stays free of packages.
 function findWebKit() {
@@ -161,27 +162,28 @@ test.describe('the page in WebKit', { skip, concurrency: 3, timeout: 900000 }, (
   });
 
   /* A fresh page at a fixed moment. Fails the test afterwards if the page logged an error. */
-  async function onPage({ fontsHang, startAt, ...options }, work, init) {
+  async function onPage({ startAt, ...options }, work, init) {
     const context = await browser.newContext(options);
     try {
+      const origin = `http://127.0.0.1:${server.address().port}`, errors = [];
       await context.route('**/*', (route) => {
-        if (new URL(route.request().url()).hostname === '127.0.0.1') return route.continue();
-        return fontsHang ? undefined : route.abort();
+        const url = route.request().url();
+        if (new URL(url).origin === origin) return route.continue();
+        errors.push('Off-site request: ' + url);
+        return route.abort();
       });
-      const page = await context.newPage(), errors = [];
+      const page = await context.newPage();
       if (startAt) await page.clock.install({ time: new Date(startAt) });
       page.setDefaultTimeout(LONG);
       page.on('pageerror', (e) => errors.push(e.message));
       page.on('console', (m) => {
-        // The blocked font requests report themselves here.
-        const from = m.location().url;
-        if (m.type() === 'error' && (!from || from.includes('127.0.0.1'))) errors.push(m.text());
+        if (m.type() === 'error') errors.push(m.text());
       });
       if (init) await page.addInitScript(init);
       const moment = startAt ? '' : '?at=2027-01-07T10:42';
-      await page.goto(`http://127.0.0.1:${server.address().port}/index.html${moment}`, { waitUntil: fontsHang ? 'domcontentloaded' : 'load', timeout: 40000 });
+      await page.goto(`${origin}/index.html${moment}`, { timeout: 40000 });
       if (options.javaScriptEnabled !== false) {
-        if (!fontsHang) await page.evaluate(() => document.fonts.ready.then(() => null));
+        await page.evaluate(() => document.fonts.ready.then(() => null));
         await settle(page);
       }
       await work(page);
@@ -577,11 +579,40 @@ test.describe('the page in WebKit', { skip, concurrency: 3, timeout: 900000 }, (
     assert.ok(there >= DRAWN && after < there / 2, `${there} colors with the dial, ${after} once it has gone`);
   }));
 
-  test.it('a font server that never answers does not hold up the page', () => onPage({ ...DESKTOP, fontsHang: true }, async (page) => {
+  test.it('all three pages load both fonts without contacting another site', () => onPage(DESKTOP, async (page) => {
     assert.ok(await page.locator('#top h1').isVisible());
-    assert.match(await text(page, '#now'), /in San Diego/, 'the script has run');      // a screenshot would wait for the fonts
+    assert.match(await text(page, '#now'), /in San Diego/, 'the script has run');
     assert.ok((await patients(page)).length > 0);
+    for (const file of ['index.html', 'privacy.html', 'terms.html']) {
+      if (file !== 'index.html') await page.goto(new URL(file, page.url()).href);
+      const families = await page.evaluate(async () => {
+        await document.fonts.ready;
+        return [...document.fonts].filter(face => face.status === 'loaded').map(face => face.family.replace(/["']/g, '')).sort();
+      });
+      assert.deepStrictEqual(families, ['Commissioner', 'Faculty Glyphic'], file);
+      assert.strictEqual(await page.locator('link[rel="preconnect"], link[rel="dns-prefetch"]').count(), 0, file);
+    }
   }));
+
+  test.it('the footer links to both policies with a clean separator', () => onPage(DESKTOP, async (page) => {
+    for (const file of ['index.html', 'privacy.html', 'terms.html']) {
+      if (file !== 'index.html') await page.goto(new URL(file, page.url()).href);
+      assert.strictEqual(await text(page, 'footer p:has(a)'), 'Privacy Policy · Terms of Service', file);
+      assert.deepStrictEqual(await page.locator('footer a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
+        ['privacy.html', 'terms.html'], file);
+    }
+  }));
+
+  test.it('the privacy link in the terms works from a local folder', async () => {
+    const page = await browser.newPage();
+    try {
+      await page.goto(pathToFileURL(path.join(ROOT, 'terms.html')).href);
+      assert.strictEqual(await page.locator('main a', { hasText: 'Privacy Policy' }).evaluate(a => a.href),
+        pathToFileURL(path.join(ROOT, 'privacy.html')).href);
+    } finally {
+      await page.close();
+    }
+  });
 
   test.it('left open overnight, the page moves on to the next day, but not while it is in use', () => onPage({ ...DESKTOP, startAt: '2027-01-07T16:55:00-08:00' }, async (page) => {
     const day = () => text(page, '#weekday');

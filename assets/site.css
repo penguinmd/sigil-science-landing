@@ -4,6 +4,20 @@
  * Commissioner (plain) for anything that explains. Red is the clock hand and
  * things running late, and nothing else. */
 
+/* Latin subsets from Google Fonts. Each license is in fonts/ beside its WOFF2. */
+@font-face {
+    font-family: "Faculty Glyphic";
+    src: url("fonts/faculty-glyphic-latin.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: Commissioner;
+    src: url("fonts/commissioner-latin.woff2") format("woff2");
+    font-weight: 300 700;
+    font-display: swap;
+}
+
 :root {
     --theatre: #1d4f49;      /* the green of the ground, roughly as lit */
     --deep: #0b322e;
@@ -237,7 +251,8 @@ address { font-style: normal; display: flex; flex-wrap: wrap; gap: 0.2rem 1.5rem
 
 .foot { background: var(--deep); color: var(--mint-soft); padding: 2.2rem var(--gutter); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.8rem 3rem; font-size: 0.97rem; }
 .foot .notes { flex: 1 1 100%; max-width: 44rem; }
-.foot a { margin-right: 1.4rem; }
+.foot a:first-child { margin-right: 0.35rem; }
+.foot a:last-child { margin-left: 0.35rem; }
 
 /* ---------- privacy and terms ---------- */
 

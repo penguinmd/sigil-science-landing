@@ -6,8 +6,6 @@ The public site at sigilscience.com. Static files, no build step, no libraries. 
 
 This repository is public. Never put private or internal information in code, comments, tests, docs, commit messages or pull requests.
 
-**Open work:** `.claude/HANDOFF_2026-12-25.md` says what is left, who does it, and the traps.
-
 ## The idea
 
 A sigil is a seal, and on this site the seal is a surgical schedule. A clock face runs from 7 AM to 5 PM, each ring is an operating room, each arc is a patient, each gap is a turnover, and the red hand is the real time in San Diego. Scrolling unrolls the seal into a board you can play with. After that the page zooms: one turnover (minutes), the day, the year (compliance), ten years, then the founder on paper, then "your day".
@@ -18,6 +16,7 @@ A sigil is a seal, and on this site the seal is a surgical schedule. A clock fac
 |---|---|
 | `index.html` | All the words. The page must read properly with scripts off. |
 | `assets/site.css` | Layout for every screen shape. The media blocks run from large to small, and each says what it is for. |
+| `assets/fonts/` | Commissioner and Faculty Glyphic, with their licenses. All three pages load fonts locally. |
 | `assets/day.js` | The invented surgical day: cases, rules, metrics, upsets and the re-planning search. No DOM, so Node can test it. |
 | `assets/seal.js` | The painter: WebGL2 shading, and a flat 2D version for when WebGL is missing or fails. |
 | `assets/stage.js` | The choreography: scroll to scene, layout, lettering, board, wheel, steppers. |

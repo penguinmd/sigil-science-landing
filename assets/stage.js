@@ -1498,17 +1498,13 @@
   window.addEventListener('resize', relayout);
   window.addEventListener('pageshow', wake);
   document.addEventListener('visibilitychange', wake);
-  /* Canvas text does not ask for a web font by itself, and the stylesheet that names them may arrive after this runs. */
-  function askForFaces() {
-    if (!document.fonts || !document.fonts.load) return;
-    void document.body.offsetWidth;      // a stylesheet counts only after a layout
+  /* Canvas text does not ask for a web font by itself. Redraw when the faces arrive. */
+  if (document.fonts && document.fonts.load) {
     Promise.all([document.fonts.load('20px "Faculty Glyphic"', '0123456789'), document.fonts.load('500 14px Commissioner', 'abc')])
       .catch(function () { /* the fallback faces are fine */ })
       .then(relayout);
     document.fonts.ready.then(relayout);
   }
-  askForFaces();
-  $('faces').addEventListener('load', askForFaces);
   stage.addEventListener('webglcontextrestored', redraw);
   scrollAt = window.scrollY;
   requestAnimationFrame(tick);

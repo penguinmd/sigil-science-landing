@@ -17,7 +17,7 @@ Present-tense rules, each with its reason.
 - Everything in a frame is drawn after everything has been set. Two layers that share one `marks` buffer both show whatever was set last, so give each its own.
 - The lamp lights the ground under the words too. It stays near its dial and its reach shrinks with the window (`view.glow`), or white text falls below 4.5:1. The contrast test rests the mouse on the text for that reason.
 - The lamp drifts a little by itself. If that counts as movement (`alive`), an idle page draws at full speed and drains a battery.
-- A stylesheet from another server holds up every script after it. The font link loads as `media="print"` and switches itself on, and the canvas faces are asked for again when it does.
+- Define both faces in `site.css` and serve them from `assets/fonts/`. The browser tests reject off-site requests and check that both fonts actually load on all three pages.
 
 ## Layout
 - Test phones at the height the browser leaves, not the height of the device: about 402x714 for a current iPhone, 375x553 for a small one, 360x640 for a small Android phone, and 740x290 for one on its side.
@@ -42,7 +42,6 @@ Present-tense rules, each with its reason.
 
 ## Checking in a browser
 - Embedded browser panes return blank or shifted captures when the emulated screen is larger than the pane. Confirm with a hit test, or use headless WebKit.
-- Playwright's screenshot waits for `document.fonts.ready`, which never comes while a stylesheet is pending. Test a slow font server without one.
 - Playwright does not drive the installed Firefox. Start it with `--headless --remote-debugging-port` and a throwaway profile, and speak WebDriver BiDi to it. Open the page with `browsingContext.create` (type `window`): in a window that is not active, a focused button ignores Enter and Space.
 - The iPhone simulator runs the real Safari and needs no window: `xcrun simctl openurl` opens a page and `xcrun simctl io <device> screenshot` takes the picture. Safari holds on to a stylesheet, so add a new query to its address after a change.
 - A simulator without its window takes no touches: `safaridriver` opens a session on it, but every tap goes nowhere. Try a finger on a real phone, or with the Simulator app open.
