@@ -603,6 +603,18 @@ test.describe('the page in WebKit', { skip, concurrency: 3, timeout: 900000 }, (
     }
   }));
 
+  test.it('both policies explain text opt-in and the privacy policy rules out marketing use by others', () => onPage(DESKTOP, async (page) => {
+    for (const file of ['terms.html', 'privacy.html']) {
+      await page.goto(new URL(file, page.url()).href);
+      assert.strictEqual(await text(page, '.effective'), 'Effective Date: December 30, 2026', file);
+      const body = await page.locator('main').innerText();
+      assert.ok(body.includes('To opt in, provide your mobile number and explicitly agree to receive text notifications from Sigil Science. Providing your number alone does not enroll you.'), file);
+      if (file === 'privacy.html') {
+        assert.ok(body.includes('We do not share your mobile number or your consent to receive text messages with third parties or affiliates for marketing or promotional purposes.'));
+      }
+    }
+  }));
+
   test.it('the privacy link in the terms works from a local folder', async () => {
     const page = await browser.newPage();
     try {
